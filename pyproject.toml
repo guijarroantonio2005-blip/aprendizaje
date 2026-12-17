@@ -11,4 +11,5 @@ dependencies = [
     "scikit-learn>=1.9.1",
     "seaborn>=0.13.2",
     "statsmodels>=0.15.0",
+    "yfinance>=1.8.0",
 ]

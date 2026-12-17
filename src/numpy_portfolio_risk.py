@@ -21,7 +21,7 @@ print(submatrix.shape)
 w = np.full(5, 0.2)
 print(w)
 
-# Let's calculate the annualizaed covariance matrix
+# Let's calculate the annualized covariance matrix
 
 cov_matrix = np.cov(submatrix, rowvar=False)*252
 
