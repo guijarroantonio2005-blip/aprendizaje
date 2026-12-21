@@ -47,7 +47,7 @@ portfolio_return = w @ annualized_average
 # Objetive functions
 
 def portfolio_volatility(weights, cov_matrix):
-    return np.sqrt(w @ cov_matrix)
+    return np.sqrt(weights.T @ cov_matrix @ weights)
 
 def negative_sharpe_ratio(weights, annual_return, cov_matrix, risk_free_rate):
     port_return = weights @ annual_return
@@ -57,17 +57,43 @@ def negative_sharpe_ratio(weights, annual_return, cov_matrix, risk_free_rate):
 
 # Constraints
 
-num_assets = len(TICKERS)
-initial_weights = np.full(len(TICKERS), 1/len(TICKERS))
+num_assets = len(df_clean.columns)
+initial_weights = np.full(len(df_clean.columns), 1/len(df_clean.columns))
 bounds = tuple((0.0, 1.0) for _ in range(num_assets))
 constraints = ({"type": "eq", "fun": lambda w: np.sum(w) - 1.0},) # It's a tuple, thaks to the final comma
 
 min_vol_results = minimize(
-    portfolio_return,
+    portfolio_volatility,
     initial_weights,
-    args=(cov_matrix),
+    args=(cov_matrix,),
     method="SLSQP",
     bounds=bounds,
     constraints=constraints
 )
-optimal_min_vol_weights = min_vol_results
+optimal_min_vol_weights = min_vol_results.x
+
+max_sharpe_result = minimize(
+    negative_sharpe_ratio,
+    initial_weights,
+    args=(annualized_average, cov_matrix, RISK_FREE_RATE),
+    bounds=bounds,
+    constraints=constraints
+    )
+
+optimal_max_sharpe_weights = max_sharpe_result.x
+
+def print_portfolio_summary(name, weights, annualized_returns, cov_matrix, risk_free_rate, tickers):
+    port_return = weights @ annualized_returns
+    port_vol = portfolio_volatility(weights, cov_matrix)
+    sharpe = (port_return - risk_free_rate) / port_vol
+
+    print(f"\n=== {name} ===")
+    for ticker, w in zip(tickers, weights):
+        print(f"  {ticker}: {w * 100:6.2f}%")
+    print(f"  Annualized return:     {port_return * 100:.2f}%")
+    print(f"  Annualized volatility: {port_vol * 100:.2f}%")
+    print(f"  Sharpe Ratio:        {sharpe:.4f}")
+
+print_portfolio_summary("Equal-Weighted (20%)", initial_weights, annualized_average, cov_matrix, RISK_FREE_RATE, df_clean.columns)
+print_portfolio_summary("Min Volatility", optimal_min_vol_weights, annualized_average, cov_matrix, RISK_FREE_RATE, df_clean.columns)
+print_portfolio_summary("Max Sharpe", optimal_max_sharpe_weights, annualized_average, cov_matrix, RISK_FREE_RATE, df_clean.columns)
