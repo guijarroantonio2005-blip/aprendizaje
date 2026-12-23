@@ -121,3 +121,41 @@ for i in range(NUM_PORTFOLIOS):
     sim_returns[i] = ret
     sim_vols[i] = vol
     sim_sharpes[i] = sharpe
+
+def get_metrics(weights):
+    ret = weights @ annualized_average  # <-- 'weights', no 'w'
+    vol = portfolio_volatility(weights, cov_matrix)
+    return ret * 100, vol * 100
+
+eq_ret, eq_vol = get_metrics(initial_weights)
+min_ret, min_vol = get_metrics(optimal_min_vol_weights)
+max_ret, max_vol = get_metrics(optimal_max_sharpe_weights)
+
+# Graphics
+plt.figure(figsize=(10, 6))
+
+scatter = plt.scatter(
+    sim_vols * 100,
+    sim_returns * 100,
+    c=sim_sharpes,  # <-- añadir 'c=' para que sea el color
+    cmap="viridis",
+    alpha=0.6,
+    s=12,
+)
+cbar = plt.colorbar(scatter)
+cbar.set_label("Sharpe Ratio")
+
+plt.scatter(eq_vol, eq_ret, color="orange", marker="o", s=180, edgecolors="black", zorder=5, label="Equal-Weighted (20%)")
+plt.scatter(min_vol, min_ret, color="red", marker="D", s=180, edgecolors="black", zorder=5, label="Min Volatility")
+plt.scatter(max_vol, max_ret, color="gold", marker="*", s=350, edgecolors="black", zorder=5, label="Max Sharpe Ratio")
+
+# 3. Estilo y guardado
+plt.title("Efficient Frontier — IBEX 35 Blue-Chip Portfolio (3Y)")
+plt.xlabel("Annualized Volatility (%)")
+plt.ylabel("Annualized Return (%)")
+plt.grid(True, linestyle="--", alpha=0.5)
+plt.legend(loc="best")
+plt.tight_layout()
+
+plt.savefig("efficient_frontier.png", dpi=150)
+plt.show()
