@@ -123,7 +123,7 @@ for i in range(NUM_PORTFOLIOS):
     sim_sharpes[i] = sharpe
 
 def get_metrics(weights):
-    ret = weights @ annualized_average  # <-- 'weights', no 'w'
+    ret = weights @ annualized_average 
     vol = portfolio_volatility(weights, cov_matrix)
     return ret * 100, vol * 100
 
@@ -137,7 +137,7 @@ plt.figure(figsize=(10, 6))
 scatter = plt.scatter(
     sim_vols * 100,
     sim_returns * 100,
-    c=sim_sharpes,  # <-- añadir 'c=' para que sea el color
+    c=sim_sharpes, 
     cmap="viridis",
     alpha=0.6,
     s=12,
